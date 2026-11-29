@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: lovable-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: lovable_account
+      POSTGRES_USER: lovable_user
+      POSTGRES_PASSWORD: local_dev_password
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lovable_user -d lovable_account"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: lovable-pgadmin
+    restart: unless-stopped
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local.dev
+      PGADMIN_DEFAULT_PASSWORD: admin123
+
+    ports:
+      - "127.0.0.1:5050:80"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
